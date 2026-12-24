@@ -47,10 +47,10 @@ const HELP = {
     t('The candy cane as tall as a house is the lighthouse, with the kiss in the rain: 8 hearts. Both arms in the air in the mountains: 5 hearts. The two people in black: 3 hearts. The code is 853.',
       'Cukrinė lazdelė, aukšta kaip namas, – tai švyturys, prie kurio bučiuojasi lietuje: 8 širdelės. Abi rankos iškeltos kalnuose: 5 širdelės. Du žmonės juodais drabužiais: 3 širdelės. Kodas – 853.')],
   star: () => [
-    t('You need the key (for the small steel door), the page from the sleigh manual, the six baubles from the locks, the tree and the UV lamp. Click a bauble in your bag twice to see where it came from.',
-      'Reikia rakto (plieninėms durelėms), rogių instrukcijos lapo, šešių žaisliukų iš spynų, eglės ir UV lempos. Spustelėk žaisliuką krepšyje du kartus ir pamatysi, iš kur jis.'),
-    t('Hang the baubles so that all four rules are true. Start with the memories, then the two that hang next to each other. Then point the UV lamp at the baubles the golden ribbon touches, starting from the star.',
-      'Sukabink žaisliukus taip, kad galiotų visos keturios taisyklės. Pradėk nuo prisiminimų, tada pakabink tuos du, kurie kabo greta. Tada UV lempa pašviesk į žaisliukus, kuriuos liečia auksinis kaspinas (pradėk nuo žvaigždės).'),
+    t('You need the key (for the small steel door), the page from the sleigh manual (it is in your notebook, and you can open it from the tree), the six baubles from the locks, the tree and the UV lamp.',
+      'Reikia rakto (plieninėms durelėms), rogių instrukcijos lapo (jis užrašinėje, o atsiversti jį galima ir prie eglės), šešių žaisliukų iš spynų, eglės ir UV lempos.'),
+    t('Hang the baubles where the page says. Then point the UV lamp at the baubles the golden ribbon touches, starting from the star.',
+      'Sukabink žaisliukus taip, kaip parašyta lape. Tada UV lempa pašviesk į žaisliukus, kuriuos liečia auksinis kaspinas (pradėk nuo žvaigždės).'),
     t('Bottom middle: heart. Middle row: moon on the left, square on the right. Top: cross. Bottom left: circle. Bottom right: triangle. The ribbon passes the cross (3), the square (1) and the circle (8). The code is 318.',
       'Apačios viduryje – širdis. Vidurinėje eilėje – mėnulis kairėje, kvadratas dešinėje. Viršuje – kryžius. Apačioje kairėje – skritulys. Apačioje dešinėje – trikampis. Kaspinas eina pro kryžių (3), kvadratą (1) ir skritulį (8). Kodas – 318.')],
 };
@@ -61,6 +61,6 @@ const goal = () => {
   if (!solved('moon') || !solved('square') || !solved('cross')) return t('Prepare the patient: open the moon, square and cross locks.', 'Paruošk pacientą: atrakink mėnulio, kvadrato ir kryžiaus spynas.');
   if (S.opStage < 3) return t('Everything is ready. Operate on Santa.', 'Viskas paruošta. Operuok Kalėdų Senelį.');
   if (!solved('heart')) return t('Santa is waking up in the recovery room. Open the cabinet with the heart.', 'Kalėdų Senelis bunda pabudimo palatoje. Atrakink staliuką su širdimi.');
-  return t('Decorate the tree and open the star lock to get to the sleigh.', 'Papuošk eglę ir atrakink žvaigždės spyną, kad patektum prie rogių.');
+  return t('Decorate the tree the way the sleigh manual says, then open the star lock.', 'Papuošk eglę, kaip parašyta rogių instrukcijoje, ir atrakink žvaigždės spyną.');
 };
 const WRONG_CODE = () => [t('No.', 'Ne.'), t('Wrong, but done with confidence.', 'Neteisingai, bet užtikrintai.'), t('The lock disagrees.', 'Spyna nesutinka.'), t('Interesting. Incorrect, but interesting.', 'Įdomu. Neteisingai, bet įdomu.'), t('Is that a guess? We try not to guess here.', 'Čia spėjimas? Mes čia stengiamės nespėlioti.'), t('Nothing happened. That usually means no.', 'Nieko neįvyko. Paprastai tai reiškia „ne“.'), t("No. I'll pretend I didn't see that.", 'Ne. Apsimesiu, kad nemačiau.')];

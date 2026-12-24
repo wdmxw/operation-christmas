@@ -46,7 +46,7 @@ function say(s, who = 'elf') {
   sayTimer = setTimeout(() => { b.hidden = true; }, 2600 + s.length * 50);
 }
 function view(id, arg) { open = { id, arg }; if (VIEWS[id].doc) markDoc(id); Sound.play('paper'); redraw(); }
-function closeView() { const back = open && VIEWS[open.id].back; Sound.play('click'); open = back ? { id: back } : null; redraw(); }
+function closeView() { const back = open && (open.id === 'found' && open.arg.includes('b_heart') ? 'manual' : VIEWS[open.id].back); Sound.play('click'); open = back ? { id: back } : null; redraw(); }
 function markDoc(id) { if (!S.docs.includes(id)) { S.docs.push(id); $('noteBtn').classList.add('new'); } }
 function take(item, quiet) { if (!has(item)) S.items.push(item); if (!quiet) { Sound.play('take'); if (item.startsWith('half')) markDoc(item); } save(); drawBag(); }
 function drop(item) { S.items = S.items.filter((i) => i !== item); if (hand === item) hand = null; }

@@ -1,18 +1,25 @@
 'use strict';
-/* State, saving, sound. */
+/* State, saving, language, sound. */
 const P = window.PERSONAL;
 const SAVE = 'operation-christmas-1';
 const fresh = () => ({
   started: false, finished: false, ms: 0, room: 'scrub',
   items: [], used: [], seen: [], solved: [], hints: {}, docs: [], notes: '', flags: {}, wrong: 0, jam: 0, tries: 0,
-  folds: [], dials: [3, 3, 7], sheet: { turn: 1, flip: true }, tree: {}, front: [true, true, true, true], opStage: 0, opFails: 0,
+  codes: {}, at: null, folds: [], dials: [3, 3, 7], sheet: { turn: 1, flip: true }, tree: {}, front: [true, true, true, true], opStage: 0, opFails: 0,
 });
 let S = fresh();
-try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.items) S = Object.assign(fresh(), s); } catch { /* a broken or blocked save: start fresh */ }
-let wiped = false;
-const save = () => { if (wiped) return; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private mode */ } };
+try { const s = JSON.parse(localStorage.getItem(SAVE)), kind = (x) => (Array.isArray(x) ? 'list' : typeof x);
+  if (s && s.items) for (const k in S) if (k === 'at' || (s[k] !== null && kind(s[k]) === kind(S[k]))) S[k] = s[k] ?? S[k]; } catch { /* a broken or blocked save: start fresh */ }
+let wiped = false; // true: this window must not save any more (started again, or the game goes on in another window)
+const save = () => { if (wiped || !S.started) return; S.at = whereNow(); try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private mode */ } };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const $ = (id) => document.getElementById(id);
+/* Two languages. The choice is kept apart from the game, so starting again does not change it. */
+let lang = P.startLanguage === 'lt' ? 'lt' : 'en';
+try { const l = localStorage.getItem(SAVE + '-lang'); if (l === 'lt' || l === 'en') lang = l; } catch { /* fine */ }
+const t = (en, lt) => (lang === 'lt' ? lt : en);
+const both = (x) => (x && typeof x === 'object' ? x[lang] : x) || ''; // a text from personal.js: one for both languages, or { en, lt }
+const switchLang = () => { lang = lang === 'lt' ? 'en' : 'lt'; try { localStorage.setItem(SAVE + '-lang', lang); } catch { /* fine */ } };
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const has = (i) => S.items.includes(i);
 const solved = (s) => S.solved.includes(s);

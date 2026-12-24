@@ -10,7 +10,7 @@
   }
   function ask() {
     const b = document.getElementById('cover');
-    b.innerHTML = `<div class="story"><h2>🎁</h2><p>Šiai dovanai reikia visos nuorodos, su viskuo, kas yra po ženklo #. Paprašyk to, kas ją atsiuntė.</p><p>This present needs the whole link, with everything after the # sign. Ask the person who sent it.</p></div>`;
+    b.innerHTML = `<div class="story"><h2>🎁</h2><p>This present needs the whole link, with everything after the # sign. Ask the person who sent it.</p></div>`;
   }
   async function start() {
     let personal = null, used = null;

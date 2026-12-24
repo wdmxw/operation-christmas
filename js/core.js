@@ -1,9 +1,9 @@
 'use strict';
-/* State, saving, languages, sound. */
+/* State, saving, sound. */
 const P = window.PERSONAL;
 const SAVE = 'operation-christmas-1';
 const fresh = () => ({
-  lang: P.startLanguage === 'en' ? 'en' : 'lt', started: false, finished: false, ms: 0, room: 'scrub',
+  started: false, finished: false, ms: 0, room: 'scrub',
   items: [], used: [], seen: [], solved: [], hints: {}, docs: [], notes: '', flags: {}, wrong: 0, jam: 0, tries: 0,
   folds: [], dials: [3, 3, 7], sheet: { turn: 1, flip: true }, tree: {}, front: [true, true, true, true], opStage: 0, opFails: 0,
 });
@@ -11,7 +11,6 @@ let S = fresh();
 try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.items) S = Object.assign(fresh(), s); } catch { /* a broken or blocked save: start fresh */ }
 let wiped = false;
 const save = () => { if (wiped) return; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private mode */ } };
-const t = (en, lt) => (S.lang === 'lt' ? lt : en);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const $ = (id) => document.getElementById(id);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];

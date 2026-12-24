@@ -10,7 +10,7 @@ function redrawRoom() { $('room').innerHTML = svgBox(1600, 900, ROOMS[S.room].dr
 function redrawView() {
   const box = $('view'); box.hidden = !open; $('say').classList.toggle('up', !!open); if (!open) return;
   const V = VIEWS[open.id], arg = open.arg, buttons = V.buttons ? V.buttons(arg) : [], cap = V.cap ? V.cap(arg) : '';
-  box.innerHTML = `<div class="sheet"><header><h2>${esc(V.title(arg))}</h2><button class="x" id="closeView" aria-label="${t('Close', 'Uždaryti')}">✕</button></header>
+  box.innerHTML = `<div class="sheet"><header><h2>${esc(V.title(arg))}</h2><button class="x" id="closeView" aria-label="Close">✕</button></header>
     ${svgBox(1000, 700, `${V.svg(arg)}<mask id="uvm"><rect width="1000" height="700" fill="#000"/><circle id="uvc" cx="-300" cy="-300" r="125" fill="url(#uvg)"/></mask><g id="uvlayer" mask="url(#uvm)" pointer-events="none" ${hand === 'uv' ? '' : 'visibility="hidden"'}><rect width="1000" height="700" fill="#2a1a7a" opacity=".42"/>${V.uv ? V.uv(arg) : ''}</g>`)}
     ${cap || buttons.length ? `<footer>${cap ? `<p>${esc(cap)}</p>` : ''}${buttons.map(([l], i) => `<button class="btn" data-vb="${i}">${esc(l)}</button>`).join('')}</footer>` : ''}</div>`;
   $('closeView').onclick = () => closeView();
@@ -24,17 +24,16 @@ function redrawView() {
   V.mount?.();
 }
 function drawBag() {
-  $('bag').innerHTML = S.items.map((k) => `<button class="item${hand === k ? ' on' : ''}" data-item="${k}" title="${esc(ITEM[k].name())}" aria-label="${esc(ITEM[k].name())}">${svgBox(120, 120, g(60, 60, 0.98, ITEM[k].art()))}</button>`).join('') || `<p class="empty">${t('Your bag is empty.', 'Krepšys tuščias.')}</p>`;
-  $('inHand').innerHTML = hand ? `<b>${esc(ITEM[hand].name())}</b> ${hand === 'uv' ? t('Move it over something you look at closely.', 'Vedžiok virš to, ką apžiūri iš arti.') : t('Click where you want to use it. Click it again to look at it.', 'Spustelėk, kur panaudoti. Dar kartą – apžiūrėti.')}` : t('Click something in the bag to take it in your hand.', 'Spustelėk daiktą krepšyje, kad paimtum į ranką.');
+  $('bag').innerHTML = S.items.map((k) => `<button class="item${hand === k ? ' on' : ''}" data-item="${k}" title="${esc(ITEM[k].name())}" aria-label="${esc(ITEM[k].name())}">${svgBox(120, 120, g(60, 60, 0.98, ITEM[k].art()))}</button>`).join('') || `<p class="empty">Your bag is empty.</p>`;
+  $('inHand').innerHTML = hand ? `<b>${esc(ITEM[hand].name())}</b> ${hand === 'uv' ? 'Open something up close and move the lamp over it.' : 'Click where you want to use it, or click it again to look at it.'}` : 'Click an item to pick it up.';
   const ghost = $('ghost'); ghost.hidden = !hand; if (hand) ghost.innerHTML = svgBox(120, 120, g(60, 60, 0.9, ITEM[hand].art()));
 }
 function drawSide() {
-  $('goal').textContent = goal(); $('time').textContent = clock(S.ms); $('lang').textContent = S.lang === 'lt' ? 'EN' : 'LT';
+  $('goal').textContent = goal(); $('time').textContent = clock(S.ms);
   $('mute').textContent = Sound.muted ? '🔇' : '🔊';
-  $('wheelBtn').querySelector('span').textContent = t('Code wheel', 'Kodų ratas'); $('noteBtn').querySelector('span').textContent = t('Notebook', 'Užrašinė'); $('helpBtn').querySelector('span').textContent = t('Help', 'Pagalba');
-  $('bagTitle').textContent = t('Your bag', 'Tavo krepšys'); $('goalTitle').textContent = t('Now', 'Dabar');
-  for (const [id, en, lt] of [['lang', 'Lietuviškai', 'In English'], ['mute', 'Sound on or off', 'Įjungti ar išjungti garsą'], ['full', 'Full screen', 'Visas ekranas'], ['menuBtn', 'Menu', 'Meniu']]) { $(id).title = t(en, lt); $(id).setAttribute('aria-label', t(en, lt)); }
-  document.documentElement.lang = S.lang; document.title = t('Operation Christmas', 'Operacija „Kalėdos“');
+  $('wheelBtn').querySelector('span').textContent = 'Code wheel'; $('noteBtn').querySelector('span').textContent = 'Notebook'; $('helpBtn').querySelector('span').textContent = 'Help';
+  $('bagTitle').textContent = 'Your bag'; $('goalTitle').textContent = 'Now';
+  for (const [id, name] of [['mute', 'Sound on or off'], ['full', 'Full screen'], ['menuBtn', 'Menu']]) { $(id).title = name; $(id).setAttribute('aria-label', name); }
 }
 function redraw() { save(); redrawRoom(); redrawView(); drawBag(); drawSide(); }
 
@@ -54,9 +53,9 @@ function hold(item) { hand = item; drawBag(); if (open) $('uvlayer')?.setAttribu
 function sawLock(s) { if (!S.seen.includes(s)) S.seen.push(s); }
 function go(room) { S.room = room; open = null; Sound.play('open'); redraw(); const k = 'in_' + room; if (!S.flags[k]) { S.flags[k] = 1; say(ENTER[room]()); save(); } }
 const ENTER = {
-  scrub: () => t(`Doctor ${P.name}! Finally! Santa has swallowed the key to his sleigh, the surgeon is stuck in the snow, and the doors have sealed themselves. Get ready. And do not touch anything. Well, touch everything, but with respect.`, `Daktare ${P.name}! Pagaliau! Kalėdų Senelis prarijo rogių raktą, chirurgas įstrigo sniege, o durys užsirakino. Ruoškis. Ir nieko neliesk. Na, liesk viską, bet pagarbiai.`),
-  or: () => t('The operating room. Everything here is sterile. Except the candy canes. And possibly me.', 'Operacinė. Čia viskas sterilu. Išskyrus saldainius. Ir galbūt mane.'),
-  recovery: () => t('He is waking up. He talks strangely after the anaesthetic. Listen anyway.', 'Jis bunda. Po narkozės šneka keistai. Vis tiek paklausyk.'),
+  scrub: () => `Doctor ${P.name}. Good. I'm the night nurse. The patient is through that door, but it only opens once you're dressed and the checklist is right. Have a look around.`,
+  or: () => 'The operating room. Everything in here is sterile, apart from the decorations.',
+  recovery: () => "He's waking up. He'll talk nonsense for a while. Listen to it anyway.",
 };
 function useItem(item, target, inView) {
   if (inView && open) { const f = VIEWS[open.id].use?.[item]; if (f) { const r = f(target); if (r !== false) return; } }
@@ -66,30 +65,30 @@ function useItem(item, target, inView) {
     return;
   }
   if (item === 'uv') return;
-  if (item === 'key' && !solved('heart') && inView) return say(t('Not here. A sleigh key opens something to do with the sleigh.', 'Ne čia. Rogių raktas rakina tai, kas susiję su rogėmis.'));
-  if (item.startsWith('b_')) return say(t('A bauble belongs on a tree. On a hook.', 'Žaisliuko vieta – ant eglutės. Ant kabliuko.'));
-  say(cycle('no', [t('That does not work. I tried it in training.', 'Taip nieko nebus. Bandžiau dar mokydamasis.'), t('No. Creative, but no.', 'Ne. Kūrybiška, bet ne.'), t('What did that poor thing ever do to you?', 'Ką tas vargšas daiktas tau padarė?')]));
+  if (item === 'key' && !solved('heart') && inView) return say("Not here. It's a sleigh key, so try something to do with the sleigh.");
+  if (item.startsWith('b_')) return say('Baubles go on the tree.');
+  say(cycle('no', ["That doesn't do anything.", 'No. Creative, but no.', 'No.']));
 }
 
 /* ---------- code wheel ---------- */
 function wheel(s) { if (s) { sawLock(s); wheelShape = s; digits = [0, 0, 0]; save(); } else if (!wheelShape || solved(wheelShape)) wheelShape = S.seen.find((x) => !solved(x)) || null; typed = 2; showPanel('wheel'); }
 function wheelHtml() {
   const left = Math.ceil((S.jam - Date.now()) / 1000), jam = left > 0;
-  if (!S.seen.length) return `<h2>${t('Code wheel', 'Kodų ratas')}</h2><p>${t('You have not found a lock yet. Each lock has its own shape.', 'Dar neradai nė vienos spynos. Kiekviena spyna turi savo figūrą.')}</p>`;
+  if (!S.seen.length) return `<h2>Code wheel</h2><p>No locks found yet. Each one has its own shape.</p>`;
   const n = SHAPES.length;
   const ring = SHAPES.map((s, i) => { const a = (i * 360 / n - 90) * Math.PI / 180, x = 260 + Math.cos(a) * 196, y = 260 + Math.sin(a) * 196, seen = S.seen.includes(s), ok = solved(s), on = s === wheelShape; return `<g class="${seen && !ok ? 'hs' : ''}" ${seen && !ok ? `data-shape="${s}" tabindex="0" role="button" aria-label="${SHAPE_NAME[s]()}"` : ''}>${circ(x, y, 46, on ? '#ffd45c' : ok ? '#7fc79a' : seen ? '#fff8e6' : '#7d9ba0', st(on ? 6 : 3))}${seen ? shape(s, x, y, 0.56, on ? '#c8373f' : ok ? '#fff' : '#3f979b') : text(x, y + 14, '?', 40, `${MID} font-weight="800" fill="#c9d8da"`)}${ok ? path(`M${x + 18} ${y + 26} l9 10 l17 -24`, 'none', st(7, '#2f7a5c')) : ''}</g>`; }).join('');
   const active = wheelShape && !solved(wheelShape);
   return `<div class="wheel"><svg viewBox="0 0 520 520">${circ(260, 260, 254, 'url(#steel)', st(6))}${circ(260, 260, 140, '#24464c', st(6))}${ring}
     ${active ? [0, 1, 2].map((i) => { const x = 180 + i * 80; return `<g class="hs" data-dig="${i},1" tabindex="0" role="button" aria-label="+">${rect(x - 34, 176, 68, 44, 8, '#3f979b')}${path(`M${x - 12} 206 l12 -14 l12 14`, 'none', st(7, '#fff'))}</g>${rect(x - 34, 224, 68, 74, 8, '#fff8e6', st(4))}${text(x, 282, digits[i], 60, `${MID} font-weight="800" ${ink()}`)}<g class="hs" data-dig="${i},9" tabindex="0" role="button" aria-label="-">${rect(x - 34, 302, 68, 44, 8, '#3f979b')}${path(`M${x - 12} 316 l12 14 l12 -14`, 'none', st(7, '#fff'))}</g>`; }).join('') : text(260, 272, '✓', 90, `${MID} fill="#7fc79a" font-weight="800"`)}</svg>
-    <div class="wheelSide"><h2>${active ? SHAPE_NAME[wheelShape]() : t('Code wheel', 'Kodų ratas')}</h2><p>${active ? t('Choose the shape of the lock, set three digits and press the button. You can also type them.', 'Pasirink spynos figūrą, nustatyk tris skaitmenis ir spausk mygtuką. Gali rinkti ir klaviatūra.') : t('Every lock you have found is open.', 'Visos rastos spynos atrakintos.')}</p>
-    ${active ? `<button class="btn big" id="tryCode" ${jam ? 'disabled' : ''}>${jam ? t(`The wheel is jammed: ${left} s`, `Ratas užstrigo: ${left} s`) : t('Open!', 'Atrakinti!')}</button>` : ''}<p id="wheelSay" role="status"></p></div></div>`;
+    <div class="wheelSide"><h2>${active ? SHAPE_NAME[wheelShape]() : 'Code wheel'}</h2><p>${active ? "Choose the lock's shape, set three digits and press Open. You can also type them." : "Every lock you've found is open."}</p>
+    ${active ? `<button class="btn big" id="tryCode" ${jam ? 'disabled' : ''}>${jam ? `Jammed for ${left} s` : 'Open'}</button>` : ''}<p id="wheelSay" role="status"></p></div></div>`;
 }
 function tryCode() {
   if (!wheelShape || solved(wheelShape) || S.jam > Date.now()) return;
   const s = wheelShape; S.tries++;
   if (digits.join('') !== CODES[s]) {
     S.wrong++; const jam = S.wrong % 3 === 0; if (jam) S.jam = Date.now() + 15000;
-    Sound.play(jam ? 'jam' : 'wrong'); save(); drawPanel(); $('wheelSay').textContent = jam ? t('Three wrong codes. The wheel is offended and has jammed. Look around while you wait.', 'Trys neteisingi kodai. Ratas įsižeidė ir užstrigo. Kol lauki, apsidairyk.') : pick(WRONG_CODE());
+    Sound.play(jam ? 'jam' : 'wrong'); save(); drawPanel(); $('wheelSay').textContent = jam ? 'Three wrong codes in a row, so the wheel has jammed. Look around while you wait.' : pick(WRONG_CODE());
     document.querySelector('.wheel svg').classList.add('shake'); return;
   }
   S.wrong = 0; S.solved.push(s); Sound.play('right'); if (s === 'moon') S.flags.halfB = 1; closePanel();
@@ -98,12 +97,12 @@ function tryCode() {
   open = { id: 'found', arg: REWARD[s] }; redraw(); say(AFTER[s]());
 }
 const AFTER = {
-  triangle: () => t('A UV lamp! It shows what the eye cannot see. And a bauble, for some reason. Keep it.', 'UV lempa! Ji parodo tai, ko akis nemato. Ir žaisliukas, kažkodėl. Pasilik.'),
-  circle: () => t('Fine, fine, I counted in a hurry. The door is open.', 'Gerai, gerai, skaičiavau paskubom. Durys atviros.'),
-  moon: () => t('We know where the key is! And half of a paper strip. I was using it as a bookmark.', 'Žinome, kur raktas! Ir pusė popieriaus juostos. Naudojau ją kaip skirtuką.'),
-  square: () => t('The tongs for swallowed things! We have used them every year since the trumpet.', 'Žnyplės prarytiems daiktams! Po trimito naudojame jas kasmet.'),
-  cross: () => t('Now he sleeps like a baby reindeer. Listen to that snoring.', 'Dabar jis miega kaip mažas elniukas. Paklausyk, kaip knarkia.'),
-  heart: () => t("A page from the sleigh's manual! It is in your notebook. And the last bauble.", 'Rogių instrukcijos lapas! Jis tavo užrašinėje. Ir paskutinis žaisliukas.'),
+  triangle: () => "A UV lamp, for things that don't show in normal light. And a bauble. Hold on to it.",
+  circle: () => "Fine, I was in a hurry. The door's open.",
+  moon: () => "So that's where the key is. And there's half a paper strip. I was using it as a bookmark.",
+  square: () => 'Tongs for swallowed objects. We bought them after the trumpet.',
+  cross: () => "That's better. He's properly out now.",
+  heart: () => "A page from the sleigh manual. It's in your notebook. And that's the last bauble.",
 };
 
 /* ---------- panels: wheel, notebook, help, menu ---------- */
@@ -113,7 +112,7 @@ function closePanel() { panel = null; $('panel').hidden = true; }
 function drawPanel() {
   if (!panel) return;
   const html = { wheel: wheelHtml, notebook: notebookHtml, help: helpHtml, menu: menuHtml }[panel]();
-  $('panel').innerHTML = `<div class="card p-${panel}" role="dialog"><button class="x" id="closePanel" aria-label="${t('Close', 'Uždaryti')}">✕</button>${html}</div>`;
+  $('panel').innerHTML = `<div class="card p-${panel}" role="dialog"><button class="x" id="closePanel" aria-label="Close">✕</button>${html}</div>`;
   $('closePanel').onclick = () => { Sound.play('click'); closePanel(); };
   const P2 = $('panel');
   P2.querySelectorAll('[data-shape]').forEach((b) => { b.onclick = () => { Sound.play('turn'); wheelShape = b.dataset.shape; digits = [0, 0, 0]; typed = 2; drawPanel(); }; });
@@ -124,20 +123,20 @@ function drawPanel() {
   P2.querySelectorAll('[data-help]').forEach((b) => { b.onclick = () => { helpShape = b.dataset.help; askThird = false; Sound.play('click'); drawPanel(); }; });
   if ($('nextHint')) $('nextHint').onclick = () => { const n = S.hints[helpShape] || 0; if (n === 2 && !askThird) { askThird = true; return drawPanel(); } askThird = false; S.hints[helpShape] = n + 1; Sound.play('paper'); save(); drawPanel(); };
   if ($('noHint')) $('noHint').onclick = () => { askThird = false; drawPanel(); };
-  if ($('restart')) $('restart').onclick = () => { if ($('restart').dataset.sure) restart(); else { $('restart').dataset.sure = 1; $('restart').textContent = t('Really? Everything will be lost.', 'Tikrai? Viskas dings.'); } };
+  if ($('restart')) $('restart').onclick = () => { if ($('restart').dataset.sure) restart(); else { $('restart').dataset.sure = 1; $('restart').textContent = 'Sure? This erases your progress.'; } };
   if ($('resume')) $('resume').onclick = closePanel;
 }
-const notebookHtml = () => { $('noteBtn').classList.remove('new'); return `<h2>${t('Notebook', 'Užrašinė')}</h2><div class="cols"><div><h3>${t('What you found', 'Ką radai')}</h3><ul class="docs">${S.docs.map((d) => `<li><button data-doc="${d}">${esc(VIEWS[d].title())}${d === 'halfA' || d === 'halfB' ? '' : ''}</button></li>`).join('') || `<li>${t('Nothing yet. Notes and signs that you read appear here.', 'Kol kas nieko. Čia atsiras perskaityti užrašai ir ženklai.')}</li>`}</ul>
-  <h3>${t('Locks', 'Spynos')}</h3><div class="locks">${S.seen.map((s) => `<span class="${solved(s) ? 'ok' : ''}">${svgBox(100, 100, shape(s, 50, 50, 0.85, solved(s) ? '#7fc79a' : '#fff8e6'))}${SHAPE_NAME[s]()}${solved(s) ? ' ✓' : ''}</span>`).join('') || '–'}</div></div>
-  <div><h3>${t('Your notes', 'Tavo pastabos')}</h3><textarea id="notes" spellcheck="false" placeholder="${t('Write anything here...', 'Rašyk čia, ką nori...')}">${esc(S.notes)}</textarea></div></div>`; };
+const notebookHtml = () => { $('noteBtn').classList.remove('new'); return `<h2>Notebook</h2><div class="cols"><div><h3>What you found</h3><ul class="docs">${S.docs.map((d) => `<li><button data-doc="${d}">${esc(VIEWS[d].title())}</button></li>`).join('') || `<li>Nothing yet. Notes and signs you read show up here.</li>`}</ul>
+  <h3>Locks</h3><div class="locks">${S.seen.map((s) => `<span class="${solved(s) ? 'ok' : ''}">${svgBox(100, 100, shape(s, 50, 50, 0.85, solved(s) ? '#7fc79a' : '#fff8e6'))}${SHAPE_NAME[s]()}${solved(s) ? ' ✓' : ''}</span>`).join('') || '–'}</div></div>
+  <div><h3>Your notes</h3><textarea id="notes" spellcheck="false" placeholder="Write anything here...">${esc(S.notes)}</textarea></div></div>`; };
 function helpHtml() {
   if (!helpShape || !S.seen.includes(helpShape)) helpShape = S.seen.find((s) => !solved(s)) || S.seen[S.seen.length - 1] || null;
-  const n = helpShape ? S.hints[helpShape] || 0 : 0, titles = [t('Card 1: what you need', '1 kortelė: ko reikia'), t('Card 2: the idea', '2 kortelė: esmė'), t('Card 3: the solution', '3 kortelė: sprendimas')];
-  return `<h2>${t('Help cards', 'Pagalbos kortelės')}</h2><p class="now"><b>${t('Now', 'Dabar')}:</b> ${esc(goal())}</p>${!helpShape ? `<p>${t('Help cards appear when you find a lock.', 'Kortelės atsiras, kai rasi spyną.')}</p>` : `<div class="tabs">${S.seen.map((s) => `<button data-help="${s}" class="${s === helpShape ? 'on' : ''}" aria-label="${SHAPE_NAME[s]()}" title="${SHAPE_NAME[s]()}">${svgBox(100, 100, shape(s, 50, 50, 0.85, solved(s) ? '#7fc79a' : '#fff8e6'))}</button>`).join('')}</div>
+  const n = helpShape ? S.hints[helpShape] || 0 : 0, titles = ['Card 1: what you need', 'Card 2: the idea', 'Card 3: the solution'];
+  return `<h2>Help cards</h2><p class="now"><b>Now:</b> ${esc(goal())}</p>${!helpShape ? `<p>Help cards appear when you find a lock.</p>` : `<div class="tabs">${S.seen.map((s) => `<button data-help="${s}" class="${s === helpShape ? 'on' : ''}" aria-label="${SHAPE_NAME[s]()}" title="${SHAPE_NAME[s]()}">${svgBox(100, 100, shape(s, 50, 50, 0.85, solved(s) ? '#7fc79a' : '#fff8e6'))}</button>`).join('')}</div>
   <h3>${SHAPE_NAME[helpShape]()}</h3>${HELP[helpShape]().slice(0, n).map((h, i) => `<div class="hint"><b>${titles[i]}</b><p>${esc(h)}</p></div>`).join('')}
-  ${n < 3 ? (askThird ? `<div class="ask"><p>${t('The third card tells you everything, with the code. Are you sure?', 'Trečia kortelė pasako viską, ir kodą. Tikrai?')}</p><button class="btn" id="nextHint">${t('Yes, show the solution', 'Taip, rodyk sprendimą')}</button> <button class="btn plain" id="noHint">${t('No, I will try', 'Ne, dar bandysiu')}</button></div>` : `<button class="btn" id="nextHint">${[t('Open card 1', 'Atversti 1 kortelę'), t('Open card 2', 'Atversti 2 kortelę'), t('Open card 3: the solution', 'Atversti 3 kortelę: sprendimą')][n]}</button>`) : ''}`}`;
+  ${n < 3 ? (askThird ? `<div class="ask"><p>The third card gives the full solution, including the code. Open it?</p><button class="btn" id="nextHint">Yes, show me</button> <button class="btn plain" id="noHint">Not yet</button></div>` : `<button class="btn" id="nextHint">${['Open card 1', 'Open card 2', 'Open card 3: the solution'][n]}</button>`) : ''}`}`;
 }
-const menuHtml = () => `<h2>${t('Menu', 'Meniu')}</h2><p>${t('The game saves itself. You can close it and continue later.', 'Žaidimas išsisaugo pats. Gali uždaryti ir tęsti vėliau.')}</p><ul class="tips"><li>${t('Click things in the room to look at them or use them.', 'Spustelėk daiktus kambaryje, kad apžiūrėtum ar panaudotum.')}</li><li>${t('Click something in your bag to take it in your hand, then click where to use it. Dragging works too.', 'Spustelėk daiktą krepšyje, kad paimtum, tada – kur panaudoti. Galima ir vilkti.')}</li><li>${t('Things with the same shape belong together.', 'Kas pažymėta ta pačia figūra, priklauso kartu.')}</li></ul><button class="btn" id="resume">${t('Back to the game', 'Atgal į žaidimą')}</button> <button class="btn plain" id="restart">${t('Start again', 'Pradėti iš naujo')}</button>`;
+const menuHtml = () => `<h2>Menu</h2><p>The game saves itself. You can close it and continue later.</p><ul class="tips"><li>Click things in the room to look at them or use them.</li><li>Click an item in your bag to pick it up, then click where to use it. You can also drag it.</li><li>Things marked with the same shape belong together.</li></ul><button class="btn" id="resume">Back to the game</button> <button class="btn plain" id="restart">Start again</button>`;
 function restart() { wiped = true; try { localStorage.removeItem(SAVE); } catch { /* fine */ } location.reload(); }
 
 /* ---------- start and end ---------- */
@@ -146,19 +145,17 @@ function startScreen() {
   b.innerHTML = `${svgBox(1600, 900, `${rect(0, 0, 1600, 900, 0, 'url(#night)')}${path('M0 640 Q400 540 860 630 T1600 590 V900 H0 Z', '#e9f3fb')}${path('M0 760 Q500 680 1000 760 T1600 730 V900 H0 Z', '#fff')}${fir(120, 700, 2)}${fir(300, 660, 1.2)}${fir(1500, 700, 2.1)}${fir(1330, 650, 1.1)}
     <g>${rect(980, 470, 250, 190, 6, '#e8f3f2', st(4))}${rect(1230, 520, 110, 140, 4, '#d3e6e6', st(4))}${path('M966 474 Q1100 430 1244 474 Z', '#fff', st(4))}${path('M1224 522 Q1290 498 1352 522 Z', '#fff', st(4))}${rect(1078, 584, 54, 76, 4, '#3f979b', st(3))}${[0, 1, 2, 3].map((i) => rect(1002 + (i % 2) * 168, 500 + Math.floor(i / 2) * 76, 40, 44, 4, '#ffe08a', st(3))).join('')}${[0, 1].map((i) => rect(1250 + i * 44, 552, 28, 34, 4, '#ffe08a', st(3))).join('')}${rect(1080, 496, 50, 50, 8, '#fff', st(3))}${path('M1105 506 v30 M1090 521 h30', 'none', st(9, '#c8373f'))}${lights(980, 478, 1230, 478, 14, 9)}</g>
     ${elf(420, 860, 1.5, { nurse: 1, grump: 1 })}${candy(600, 800, 1.3, 10)}${snow(0, 0, 1600, 900, 80)}`, 'preserveAspectRatio="xMidYMid slice"')}
-    <div class="title"><h1>${t('Operation<br>Christmas', 'Operacija<br>„Kalėdos“')}</h1><p>${t(`An escape room for Doctor ${P.name}`, `Pabėgimo kambarys daktarei ${P.nameTo || P.name}`)}</p>
-    ${S.started ? `<button class="btn big" id="start">${t('Continue', 'Tęsti')} (${clock(S.ms)})</button><button class="btn plain" id="again">${t('Start again', 'Pradėti iš naujo')}</button>` : `<button class="btn big" id="start">${t('Start the night shift', 'Pradėti naktinę pamainą')}</button>`}
-    <button class="btn plain" id="lang0">${S.lang === 'lt' ? 'English' : 'Lietuviškai'}</button></div>`;
-  $('lang0').onclick = () => { S.lang = S.lang === 'lt' ? 'en' : 'lt'; save(); startScreen(); };
-  if ($('again')) $('again').onclick = (e) => { if (e.target.dataset.sure) restart(); else { e.target.dataset.sure = 1; e.target.textContent = t('Really? Everything will be lost.', 'Tikrai? Viskas dings.'); } };
+    <div class="title"><h1>Operation<br>Christmas</h1><p>${`An escape room for Doctor ${P.name}`}</p>
+    ${S.started ? `<button class="btn big" id="start">Continue (${clock(S.ms)})</button><button class="btn plain" id="again">Start again</button>` : `<button class="btn big" id="start">Start the shift</button>`}</div>`;
+  if ($('again')) $('again').onclick = (e) => { if (e.target.dataset.sure) restart(); else { e.target.dataset.sure = 1; e.target.textContent = 'Sure? This erases your progress.'; } };
   $('start').onclick = () => { Sound.start(); Sound.play('bell'); if (S.started) { b.hidden = true; redraw(); if (S.finished) finale(); } else intro(); };
 }
 function intro() {
   const b = $('cover');
   b.innerHTML = `<div class="story">${svgBox(1000, 330, `${rect(0, 0, 1000, 330, 24, 'url(#night)')}${path('M0 250 Q300 190 640 246 T1000 230 V330 H0 Z', '#e9f3fb')}${fir(90, 290, 1.1)}${fir(920, 290, 1.2)}${g(330, 190, 1.5, santa(0, 0, 1, { eyes: 'open', cap: '' }))}${key(470, 190, 0.9, -12)}${elf(710, 316, 1.15, { nurse: 1, grump: 1 })}${snow(0, 0, 1000, 330, 30)}`)}
-    <h2>${t('It is Christmas Eve...', 'Kūčių naktis...')}</h2><p>${t('The hospital is snowed in. Santa is lying on the operating table: he has swallowed the key to his sleigh. The surgeon is stuck in the snow, and the sterile wing has sealed itself.', 'Ligoninę užpustė. Kalėdų Senelis guli ant operacinio stalo: jis prarijo savo rogių raktą. Chirurgas įstrigo sniege, o sterilus skyrius užsirakino.')}</p>
-    <p>${t(`Only one doctor is left: you, ${P.name}. Get the key out by midnight, or there will be no Christmas.`, `Liko tik viena gydytoja – tu, ${P.name}. Išimk raktą iki vidurnakčio, kitaip Kalėdų nebus.`)}</p>
-    <p class="tip">${t('Click things to look at them. Every lock has a shape and a code of three digits, and whatever has the same shape belongs to it. If you get stuck, there are help cards.', 'Spustelėk daiktus, kad juos apžiūrėtum. Kiekviena spyna turi figūrą ir trijų skaitmenų kodą, o viskas su ta pačia figūra priklauso jai. Jei užstrigsi, yra pagalbos kortelės.')}</p><button class="btn big" id="begin">${t('Wash your hands and go in', 'Plautis rankas ir eiti')}</button></div>`;
+    <h2>Christmas Eve, night shift</h2><p>The hospital is snowed in. Santa is on the operating table, because he has swallowed the key to his sleigh. The surgeon is stuck in the snow, and the operating wing has locked itself.</p>
+    <p>${`That leaves you, Doctor ${P.name}. Get the key out so he can get on with his night.`}</p>
+    <p class="tip">Click things to look at them. Every lock has a shape and a three-digit code, and anything marked with that shape belongs to it. If you get stuck, there are help cards.</p><button class="btn big" id="begin">Go in</button></div>`;
   $('begin').onclick = () => { S.started = true; b.hidden = true; go('scrub'); };
 }
 function rating() { const cost = Object.values(S.hints).reduce((a, n) => a + [0, 1, 3, 6][n], 0); return Math.max(2, 5 - (cost > 2) - (cost > 8) - (cost > 18) - (S.ms > 75 * 60000)); }
@@ -167,16 +164,16 @@ function finale() {
   closePanel(); $('say').hidden = true; const b = $('cover'); b.hidden = false;
   const sleigh = `<g class="fly">${[0, 1, 2].map((i) => deer(520 - i * 130, 60 + i * 16, 0.8, { nose: i === 0 ? '#ff4a44' : undefined })).join('')}${path('M190 96 L560 76', 'none', 'stroke="#e9b548" stroke-width="4"')}${path('M-60 90 Q-66 150 0 150 H140 Q196 150 204 80 Q170 100 150 94 Q136 40 100 40 Q90 96 40 96 Z', 'url(#red)', st(4))}${path('M-50 176 H190 Q226 174 222 146 M0 150 V176 M130 150 V176', 'none', 'stroke="#e9b548" stroke-width="8" stroke-linecap="round"')}${santa(76, 30, 0.7, { eyes: 'open', cap: '' })}${rect(-30, 40, 56, 50, 5, '#5a5fae', st(3))}${rect(-10, 8, 44, 40, 5, '#3f8f57', st(3))}</g>`;
   b.innerHTML = `${svgBox(1600, 900, `${rect(0, 0, 1600, 900, 0, 'url(#night)')}${sleigh}${path('M0 700 Q400 620 860 690 T1600 660 V900 H0 Z', '#e9f3fb')}${fir(140, 760, 2)}${fir(1480, 760, 2.1)}${snow(0, 0, 1600, 900, 80)}
-    <g id="gift" class="hs" tabindex="0" role="button" aria-label="${t('Unwrap the present', 'Išpakuoti dovaną')}"><g class="bounce">${rect(660, 560, 280, 210, 12, 'url(#red)', st(6))}${rect(640, 510, 320, 70, 12, '#db4a50', st(6))}${rect(776, 510, 48, 260, 0, '#ffe39a', st(4))}${path('M800 510 q-100 -90 -112 -20 q6 40 112 20 q100 -90 112 -20 q-6 40 -112 20', '#ffe39a', st(5))}</g></g>`, 'preserveAspectRatio="xMidYMid slice"')}
-    <div class="end" id="endText"><h1>${t('Christmas is saved!', 'Kalėdos išgelbėtos!')}</h1><p>${t(`Santa took off on time, and he left something for you, ${P.name}.`, `Senelis pakilo laiku ir kai ką tau paliko, ${P.name}.`)}<br>${t('Click the present.', 'Spustelėk dovaną.')}</p></div>`;
+    <g id="gift" class="hs" tabindex="0" role="button" aria-label="Unwrap the present"><g class="bounce">${rect(660, 560, 280, 210, 12, 'url(#red)', st(6))}${rect(640, 510, 320, 70, 12, '#db4a50', st(6))}${rect(776, 510, 48, 260, 0, '#ffe39a', st(4))}${path('M800 510 q-100 -90 -112 -20 q6 40 112 20 q100 -90 112 -20 q-6 40 -112 20', '#ffe39a', st(5))}</g></g>`, 'preserveAspectRatio="xMidYMid slice"')}
+    <div class="end" id="endText"><h1>Operation complete</h1><p>${`Santa has left, more or less on time. He asked me to give you this, ${P.name}.`}<br>Click the present.</p></div>`;
   Sound.play('ho'); setTimeout(() => Sound.play('bell'), 900);
   const unwrap = () => {
-    Sound.play('right'); const r = rating(), used = Object.values(S.hints).reduce((a, n) => a + n, 0), place = P.presentPlace?.[S.lang];
+    Sound.play('right'); const r = rating(), used = Object.values(S.hints).reduce((a, n) => a + n, 0), place = P.presentPlace;
     b.insertAdjacentHTML('beforeend', `<div class="letterWrap"><div class="letter"><div class="pics">${P.photos.map((p) => `<img src="${esc(p.file)}" alt="">`).join('')}</div><p class="msg">${esc(P.message)}</p>${place ? `<p class="place">${esc(place)}</p>` : ''}
-      <div class="stats"><div><b>${clock(S.ms)}</b>${t('time', 'laikas')}</div><div><b>${used}</b>${t('help cards', 'pagalbos kortelės')}</div><div><b class="stars">${'★'.repeat(r)}<i>${'★'.repeat(5 - r)}</i></b>${t('rating', 'įvertinimas')}</div></div>
-      <button class="btn plain" id="look">${t('Look around the hospital again', 'Dar apsidairyti ligoninėje')}</button> <button class="btn plain" id="again2">${t('Start again', 'Pradėti iš naujo')}</button></div></div>`);
+      <div class="stats"><div><b>${clock(S.ms)}</b>time</div><div><b>${used}</b>help cards</div><div><b class="stars">${'★'.repeat(r)}<i>${'★'.repeat(5 - r)}</i></b>rating</div></div>
+      <button class="btn plain" id="look">Back to the hospital</button> <button class="btn plain" id="again2">Start again</button></div></div>`);
     $('look').onclick = () => { b.hidden = true; redraw(); };
-    $('again2').onclick = (e) => { if (e.target.dataset.sure) restart(); else { e.target.dataset.sure = 1; e.target.textContent = t('Really? Everything will be lost.', 'Tikrai? Viskas dings.'); } };
+    $('again2').onclick = (e) => { if (e.target.dataset.sure) restart(); else { e.target.dataset.sure = 1; e.target.textContent = 'Sure? This erases your progress.'; } };
   };
   $('gift').onclick = unwrap; $('gift').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') unwrap(); };
 }
@@ -219,14 +216,13 @@ document.addEventListener('pointerup', (e) => {
   if (inView || (id && !open)) useItem(d.item, id, inView);
   hold(null);
 });
-function combine(a, b) { if ([a, b].sort().join() !== 'halfA,halfB') return false; drop('halfA'); drop('halfB'); take('strip', true); Sound.play('take'); hold(null); say(t('The halves fit together!', 'Pusės sutampa!')); view('strip'); return true; }
+function combine(a, b) { if ([a, b].sort().join() !== 'halfA,halfB') return false; drop('halfA'); drop('halfB'); take('strip', true); Sound.play('take'); hold(null); say('The two halves fit.'); view('strip'); return true; }
 function lookAt(k) { if (k.startsWith('b_')) view('bauble', k.slice(2)); else if (['halfA', 'halfB', 'strip'].includes(k)) view(k); else view('item', k); }
 
 $('wheelBtn').onclick = () => { Sound.play('click'); wheel(); };
 $('noteBtn').onclick = () => { Sound.play('paper'); showPanel('notebook'); };
 $('helpBtn').onclick = () => { Sound.play('click'); showPanel('help'); };
 $('menuBtn').onclick = () => { Sound.play('click'); showPanel('menu'); };
-$('lang').onclick = () => { S.lang = S.lang === 'lt' ? 'en' : 'lt'; $('say').hidden = true; redraw(); drawPanel(); };
 $('mute').onclick = () => { Sound.mute(!Sound.muted); drawSide(); };
 $('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
 $('say').onclick = () => { $('say').hidden = true; };

@@ -40,8 +40,8 @@ const HELP = {
     t('The whole strip has 4 heartbeats, so the left dial goes to 6 (it works backwards). The peaks are 9 squares tall, so the middle dial goes to 8. There are 2 small waves after each beat, so the right dial goes to 2. The code is 682.',
       'Visoje juostelėje – 4 dūžiai, tad kairįjį ratuką suk ties 6 (jis veikia atvirkščiai). Dūžiai – 9 langelių aukščio, tad vidurinįjį suk ties 8. Po kiekvieno dūžio – 2 mažos bangelės, tad dešinįjį suk ties 2. Kodas – 682.')],
   heart: () => [
-    t('You need Santa, who mumbles three things (listen to all of them), and the four photos on the wall.',
-      'Reikia Kalėdų Senelio, kuris sumurma tris dalykus (išklausyk visus), ir keturių nuotraukų ant sienos.'),
+    t('You need Santa, who mumbles three things (listen to all of them), and the four photos. Two hang in the recovery room, one in the operating room and one in the scrub room. You can walk back.',
+      'Reikia Kalėdų Senelio, kuris sumurma tris dalykus (išklausyk visus), ir keturių nuotraukų. Dvi kabo pabudimo palatoje, viena operacinėje ir viena priešoperacinėje. Grįžti galima.'),
     t('Each thing he mumbles describes one of the photos. Find the three photos, in the order he mentions them, and turn the frames over.',
       'Kiekvienas sumurmėtas dalykas apibūdina vieną nuotrauką. Surask tas tris nuotraukas ta tvarka, kuria jis jas mini, ir apversk rėmelius.'),
     t('The candy cane as tall as a house is the lighthouse, with the kiss in the rain: 8 hearts. Both arms in the air in the mountains: 5 hearts. The two people in black: 3 hearts. The code is 853.',

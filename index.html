@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Operacija „Kalėdos“</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233f979b'/><path d='M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z' fill='%23fff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="defs"></div>
+<main>
+  <section id="stage">
+    <div id="room"></div>
+    <div id="roomName"></div>
+    <div id="view" hidden></div>
+    <div id="say" role="status" hidden></div>
+  </section>
+  <aside id="side">
+    <div class="top"><b id="time">00:00</b><span><button id="lang"></button><button id="mute"></button><button id="full">⛶</button><button id="menuBtn">☰</button></span></div>
+    <div class="goal"><b id="goalTitle"></b><p id="goal"></p></div>
+    <h3 id="bagTitle"></h3>
+    <div id="bag"></div>
+    <p id="inHand"></p>
+    <nav><button id="wheelBtn">🔒<span></span></button><button id="noteBtn">📓<span></span></button><button id="helpBtn">💡<span></span></button></nav>
+  </aside>
+</main>
+<div id="panel" hidden></div>
+<div id="cover"><div class="story"><h2>🎄</h2><p>Kraunama… / Loading…</p></div></div>
+<div id="ghost" hidden></div>
+<noscript>This game needs JavaScript.</noscript>
+<script src="sealed.js"></script>
+<script src="js/open.js"></script>
+</body>
+</html>
